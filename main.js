@@ -33,9 +33,11 @@ function criarJanela() {
     minWidth: 900, minHeight: 600,
     backgroundColor: '#161719',
     autoHideMenuBar: true,
+    titleBarStyle: 'hidden',
+    titleBarOverlay: { color: '#101113', symbolColor: '#ffffff', height: 44 },
     title: 'Sonar',
     icon: path.join(__dirname, 'build', 'icon.png'),
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
   });
   if (s.max) win.maximize();
 
