@@ -1,7 +1,7 @@
 {
   "name": "sonar-desktop",
   "productName": "Sonar",
-  "version": "1.0.0",
+  "version": "1.30.0",
   "description": "Sonar para Windows — player de música do grupo",
   "author": "eo_vinnyz",
   "main": "main.js",
