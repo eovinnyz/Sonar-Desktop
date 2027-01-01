@@ -1,6 +1,6 @@
 // Sonar para Windows: abre o site do Sonar numa janela própria.
 // Para trocar o endereço, mude SONAR_URL abaixo.
-const { app, BrowserWindow, shell, Menu, globalShortcut } = require('electron');
+const { app, BrowserWindow, shell, Menu, globalShortcut, session } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -55,6 +55,10 @@ function criarJanela() {
     try {
       const h = new URL(url).hostname;
       if (h.endsWith('eovinnyz.github.io')) return { action: 'allow' };
+      // Login do Google abre numa janelinha DENTRO do app (assim ela consegue voltar a conta para o Sonar)
+      if (h === 'accounts.google.com' || h.endsWith('.google.com') || h.endsWith('.gstatic.com')) {
+        return { action: 'allow', overrideBrowserWindowOptions: { parent: win, width: 520, height: 700, autoHideMenuBar: true, title: 'Entrar com o Google' } };
+      }
     } catch (e) {}
     shell.openExternal(url);
     return { action: 'deny' };
@@ -66,6 +70,12 @@ function criarJanela() {
 
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
+  // O Google recusa login em navegador "embutido": tira "Electron" do user agent de todas as janelas, inclusive a do login
+  session.defaultSession.webRequest.onBeforeSendHeaders((details, cb) => {
+    const h = details.requestHeaders;
+    if (h['User-Agent']) h['User-Agent'] = h['User-Agent'].replace(/\s?Electron\/\S+/, '').replace(/\s?sonar-desktop\/\S+/, '');
+    cb({ requestHeaders: h });
+  });
   criarJanela();
   // F11 tela cheia, Ctrl+R recarregar
   globalShortcut.register('F11', () => { if (win && win.isFocused()) win.setFullScreen(!win.isFullScreen()); });
